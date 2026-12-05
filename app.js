@@ -1,10 +1,10 @@
 'use strict';
 const $ = id => document.getElementById(id);
-let table = null, report = null, fileToken = 0, settingsToken = 0;
+let table = null, report = null, inputIssues = null, fileToken = 0, settingsToken = 0;
 const columnControls = {'date-column': 'dateColumn', 'sales-column': 'salesColumn', 'cost-column': 'costColumn', 'id-column': 'idColumn'};
 const exports = ['save-csv', 'save-json', 'save-text'];
 function invalidate(message = '파일이나 집계 조건이 바뀌었습니다. 다시 보고를 만들어 주세요.') {
-  report = null; $('results').hidden = $('issues').hidden = true;
+  report = null; inputIssues = null; $('save-issues').disabled = true; $('results').hidden = $('issues').hidden = true;
   for (const id of exports) $(id).disabled = true;
   $('error').textContent = ''; $('status').textContent = message;
 }
@@ -47,6 +47,7 @@ function appendRow(body, values, numbers = [], className = '') {
   values.forEach((value, i) => { const td = document.createElement('td'); td.textContent = String(value); if (numbers.includes(i)) td.className = 'num'; tr.append(td); }); $(body).append(tr);
 }
 function showIssues(result) {
+  inputIssues = result.issues; $('save-issues').disabled = false;
   $('issue-body').replaceChildren();
   for (const issue of result.issues.slice(0, 100)) appendRow('issue-body', [issue.line, issue.column, issue.value, issue.message]);
   $('issue-info').textContent = `오류 ${result.issues.length.toLocaleString('ko-KR')}개를 확인해 주세요. 일부 행을 빼고 집계하지 않았습니다.`;
@@ -99,6 +100,11 @@ $('settings-file').addEventListener('change', async () => {
     invalidate('설정을 불러왔습니다. 파일과 보고 시작일을 확인해 주세요.'); applySettings(config);
   } catch (error) { if (token === settingsToken) $('error').textContent = '설정을 읽지 못했습니다. 기존 설정을 유지했습니다. ' + error.message; }
   finally { $('build').disabled = !table; }
+});
+$('save-issues').addEventListener('click', () => {
+  if (!inputIssues) return;
+  const rows = [['line', 'column', 'code', 'value', 'message'], ...inputIssues.map(issue => [issue.line, issue.column, issue.code, issue.value, issue.message])];
+  download('weekly-input-issues.csv', CSVReview.csv(rows), 'text/csv;charset=utf-8');
 });
 $('save-csv').addEventListener('click', () => { if (!report) return; const rows = [['period', 'date', 'source_rows', 'sales', 'cost', 'sales_minus_input_cost', 'status', 'unit']]; for (const [label, week] of [['current', report.current], ['previous', report.previous]]) for (const d of week.daily) rows.push([label, d.date, d.rows, d.sales ?? '', d.cost ?? '', d.balance ?? '', d.status, report.settings.unit]); download('weekly-daily.csv', CSVReview.csv(rows), 'text/csv;charset=utf-8'); });
 $('save-json').addEventListener('click', () => { if (report) download('weekly-report.json', JSON.stringify(report, null, 2) + '\n', 'application/json'); });

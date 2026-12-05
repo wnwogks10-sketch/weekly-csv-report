@@ -64,6 +64,12 @@ Changing a file or setting hides the old result and disables its downloads until
 
 The screen shows up to 100 input errors. More than 1,000 errors abort checking instead of reporting partial success. There is no Excel workbook support, automatic accounting classification, currency conversion, bank reconciliation, or proof of source completeness. Large tables scroll horizontally on small screens; desktop use is recommended.
 
+## Error export
+
+When input validation fails, the error panel offers a CSV containing every reported error, including those beyond the first 100 displayed. Each row includes the source line, column, error code, original value, and explanation. Formula-like values receive an apostrophe prefix. Changing the input or settings clears this download until the next check.
+
+The existing 1,000-error limit still applies. Exceeding it stops validation with a request to split the file; no partial error export or report is produced.
+
 ## Development
 
 No npm dependencies. Run:
