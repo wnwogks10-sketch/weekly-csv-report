@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "dateColumn": "date",
+  "salesColumn": "sales",
+  "costColumn": "cost",
+  "idColumn": "id",
+  "weekStart": "2026-11-30",
+  "unit": "원",
+  "missingDays": "unknown",
+  "note": "가상 자료. 매출은 조정액 반영, 비용은 예제에 입력된 운영비만 포함."
+}
